@@ -18,6 +18,7 @@ Status: **0.1.0, M0** (Vertrag, Validator, Gateway, Attrappe, Audit-Eintrag). Da
 | Audit-Eintrag je Lauf (nur Hashes und Metadaten, nie Inhalt) | `audit.py` |
 | REST: `GET /v1/health`, `POST /v1/validate` (Dienst-Token) | `app.py` |
 | Prüfskript für die lokalen Modelle (Kontextlänge, Embedding-Dimension, JSON-Schema) | `scripts/check_models.py` |
+| Messung der Embedding-Güte: Treffer@1, Treffer@3, MRR, Abstand — je Modell mit und ohne Anweisung, auf Wunsch auf 1024 Dimensionen gekürzt | `scripts/embedding_messung.py` |
 
 ## Installation (gepinnt, nie «neueste Version»)
 
@@ -47,6 +48,7 @@ set -a; . ./.env; . ./secrets.env; set +a
 
 `SPE_LLM_URL` (endet auf `/v1`), `SPE_ALLOWED_HOSTS`, `SPE_CHAT_MODEL`, `SPE_EMBED_MODEL`, optional `SPE_LLM_API_KEY`, `SPE_MAX_CLASS` (Standard `K0`).
 `python scripts/check_models.py` prüft die Anbindung. Die Adresse wird dabei nicht ausgegeben.
+`python scripts/embedding_messung.py` misst die Embedding-Güte (nur Standardbibliothek, kein venv nötig); die Modelle wählt `CHECK_EMBED_MODELS="A,B"`, mit `--details` listet es die falsch beantworteten Fragen.
 
 ## Regeln für dieses Repository
 
