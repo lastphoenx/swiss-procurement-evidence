@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+secrets.env
+.secrets/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+# Begleitdateien aus Windows-Zip-Archiven
+*.Zone.Identifier
