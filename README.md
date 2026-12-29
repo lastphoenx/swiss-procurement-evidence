@@ -48,10 +48,12 @@ pytest && ruff check .
 Grundeinstellungen stehen in `.env` (Vorlage `.env.example`, keine Geheimnisse), Adresse und Schlüssel in `secrets.env` (Vorlage `secrets.env.example`, ignoriert, `chmod 600`):
 
 ```bash
-cp .env.example .env
-cp secrets.env.example secrets.env && chmod 600 secrets.env   # Werte nach dem = ausfüllen
+[ -f .env ]        || cp .env.example .env
+[ -f secrets.env ] || { cp secrets.env.example secrets.env && chmod 600 secrets.env; }   # Werte nach dem = ausfüllen
 set -a; . ./.env; . ./secrets.env; set +a
 ```
+
+Bestehende Dateien werden nie überschrieben: sie tragen die Werte dieser Installation. Eine fehlende Einstellung wird als einzelne Zeile ergänzt.
 
 `SPE_LLM_URL` (endet auf `/v1`), `SPE_ALLOWED_HOSTS`, `SPE_CHAT_MODEL`, `SPE_EMBED_MODEL`, optional `SPE_LLM_API_KEY`, `SPE_MAX_CLASS` (Standard `K0`).
 `python scripts/check_models.py` prüft die Anbindung. Die Adresse wird dabei nicht ausgegeben.
