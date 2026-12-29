@@ -91,3 +91,16 @@ def test_policy_blocks_higher_classes():
     Policy(max_class=DataClass.K2).ensure_allowed(DataClass.K1)
     with pytest.raises(PolicyError):
         Policy(max_class=DataClass.K0).ensure_allowed(DataClass.K2)
+
+
+def test_thinking_switch_is_sent_only_when_set():
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return reply('{"answer": "ok"}')
+
+    gw = gateway(handler)
+    gw.chat_json(system="s", user="u", schema=Out)
+    gw.chat_json(system="s", user="u", schema=Out, thinking=False)
+    assert "chat_template_kwargs" not in seen[0] and seen[1]["chat_template_kwargs"] == {"enable_thinking": False}

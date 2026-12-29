@@ -4,6 +4,8 @@ __pycache__/
 .env
 secrets.env
 .secrets/
+# Verschlüsselte Originale der Ablage: nie ins Git, aber in die Sicherung
+data/
 *.egg-info/
 dist/
 build/

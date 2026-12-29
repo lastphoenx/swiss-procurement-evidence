@@ -1,0 +1,33 @@
+# Startet den Dienst neben pm-hub. Er greift auf dieselbe PostgreSQL-Instanz zu, aber auf eine eigene Datenbank mit eigener Rolle.
+# Voraussetzungen: siehe docs/BETRIEB.md (Datenbank anlegen, Hauptschlüssel erzeugen, Netzwerkname prüfen).
+services:
+  evidence:
+    build: .
+    image: swiss-procurement-evidence:local
+    restart: unless-stopped
+    user: "${SPE_UID:?SPE_UID in .env setzen (id -u)}:${SPE_GID:?SPE_GID in .env setzen (id -g)}"
+    env_file:
+      - .env
+      - secrets.env
+    environment:
+      SPE_DATA_DIR: /data
+      SPE_MASTER_KEY_FILE: /run/secrets/spe_master_key
+    volumes:
+      - ./data:/data
+      - ./.secrets/master.key:/run/secrets/spe_master_key:ro
+    ports:
+      - "127.0.0.1:8100:8100"   # nur lokal erreichbar; pm-hub spricht den Dienst über das Docker-Netz an
+    networks:
+      - pmhub
+      - dbnet
+
+networks:
+  # pm-hub hängt auf zwei Netzen: eines für die Erreichbarkeit der App, eines für die Datenbank.
+  # Die Namen sind maschinenverschieden und stehen darum in .env (siehe docs/BETRIEB.md).
+  pmhub:
+    external: true
+    name: ${SPE_PMHUB_NETWORK:?SPE_PMHUB_NETWORK in .env setzen (docker network ls)}
+  dbnet:
+    # Der Name «db» aus SPE_DATABASE_URL löst nur in diesem Netz auf, es ist das interne der Datenbank.
+    external: true
+    name: ${SPE_PMHUB_DB_NETWORK:?SPE_PMHUB_DB_NETWORK in .env setzen (internes Netz der pm-hub-Datenbank)}

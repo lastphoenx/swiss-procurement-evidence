@@ -32,3 +32,27 @@ class Settings:
             allowed_hosts=hosts, api_key=env.get("SPE_LLM_API_KEY") or None,
             policy=Policy(max_class=DataClass(env.get("SPE_MAX_CLASS", "K0"))),
         )
+
+
+@dataclass(frozen=True)
+class ServiceSettings:
+    """Einstellungen des Dienstes (Datenbank, Schlüssel, Ablage). Schlüssel und Passwörter nur aus der Umgebung."""
+
+    database_url: str
+    master_key_file: str
+    data_dir: str
+    service_token: str
+    max_upload_mb: int = 50
+    max_store_class: DataClass = DataClass.K2
+
+    @classmethod
+    def from_env(cls, env: dict[str, str] | None = None) -> "ServiceSettings":
+        env = dict(os.environ) if env is None else env
+        missing = [n for n in ("SPE_DATABASE_URL", "SPE_MASTER_KEY_FILE", "SPE_DATA_DIR", "SPE_SERVICE_TOKEN") if not env.get(n)]
+        if missing:
+            raise ValueError("Fehlende Einstellungen: " + ", ".join(missing))
+        return cls(
+            database_url=env["SPE_DATABASE_URL"], master_key_file=env["SPE_MASTER_KEY_FILE"], data_dir=env["SPE_DATA_DIR"],
+            service_token=env["SPE_SERVICE_TOKEN"], max_upload_mb=int(env.get("SPE_MAX_UPLOAD_MB", "50")),
+            max_store_class=DataClass(env.get("SPE_MAX_STORE_CLASS", "K2")),
+        )

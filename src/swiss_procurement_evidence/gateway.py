@@ -20,7 +20,7 @@ class ModelGateway(Protocol):
     chat_model: str
     embed_model: str
 
-    def chat_json(self, *, system: str, user: str, schema: type[T]) -> T: ...
+    def chat_json(self, *, system: str, user: str, schema: type[T], thinking: bool | None = None) -> T: ...
     def embed(self, texts: list[str]) -> list[list[float]]: ...
 
 
@@ -54,7 +54,8 @@ class OpenAICompatGateway:
         except (httpx.HTTPError, ValueError) as error:
             raise GatewayError(f"Modellliste nicht lesbar: {type(error).__name__}") from error
 
-    def chat_json(self, *, system: str, user: str, schema: type[T]) -> T:
+    def chat_json(self, *, system: str, user: str, schema: type[T], thinking: bool | None = None) -> T:
+        """`thinking`: Denkmodus des Modells ein- oder ausschalten (None = Servervorgabe)."""
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         payload = {
             "model": self.chat_model, "temperature": 0, "messages": messages,
@@ -63,6 +64,8 @@ class OpenAICompatGateway:
                 "json_schema": {"name": schema.__name__, "schema": schema.model_json_schema(), "strict": True},
             },
         }
+        if thinking is not None:
+            payload["chat_template_kwargs"] = {"enable_thinking": thinking}
         last = ""
         for _ in range(self.retries + 1):
             body = self._post("/chat/completions", payload)
@@ -101,8 +104,8 @@ class FakeGateway:
         self.dims = dims
         self.calls: list[dict] = []
 
-    def chat_json(self, *, system: str, user: str, schema: type[T]) -> T:
-        self.calls.append({"system": system, "user": user, "schema": schema.__name__})
+    def chat_json(self, *, system: str, user: str, schema: type[T], thinking: bool | None = None) -> T:
+        self.calls.append({"system": system, "user": user, "schema": schema.__name__, "thinking": thinking})
         if not self.responses:
             raise GatewayError("Keine vorbereitete Antwort.")
         item = self.responses.pop(0)

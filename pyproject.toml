@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "swiss-procurement-evidence"
-version = "0.1.0"
+version = "0.2.0"
 description = "Belegbare KI-Unterstützung für öffentliche Beschaffungen: Quellanker, Zitat-Validator, Modell-Gateway (lokal), Audit-Bundle."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -15,17 +15,21 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-service = ["fastapi>=0.110", "uvicorn>=0.29"]
+# Datenbank und Verschlüsselung (M1)
+db = ["sqlalchemy>=2.0", "alembic>=1.13", "psycopg[binary]>=3.1", "cryptography>=42"]
+# Dokumente lesen (M1). defusedxml schützt openpyxl vor bösartigem XML.
+importer = ["python-docx>=1.1", "openpyxl>=3.1", "pypdfium2>=4.30", "defusedxml>=0.7"]
+service = ["fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9", "swiss-procurement-evidence[db,importer]"]
 # Pseudonymisierung (zieht Flair/Torch mit, darum nicht im Kern). Beim Einsatz auf einen Tag pinnen.
 pii = ["swiss-pii-anonymizer @ git+https://github.com/lastphoenx/swiss-pii-anonymizer.git"]
-test = ["pytest>=8.0", "ruff>=0.5", "fastapi>=0.110"]
+test = ["pytest>=8.0", "ruff>=0.5", "swiss-procurement-evidence[service]"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 
 [tool.ruff]
 line-length = 130
@@ -33,3 +37,7 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+"alembic/versions/*" = ["E501", "I001"]

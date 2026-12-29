@@ -8,3 +8,4 @@
 6. **Audit enthält nie Inhalt**, nur Hashes und Metadaten.
 7. Dateien höchstens 300 Zeilen, ruff Zeilenlänge 130, pytest muss grün sein. Keine neue Abhängigkeit ohne Grund (schwere Pakete nur als optionales Extra).
 8. Versionen werden nur über Tags veröffentlicht; ein Verhaltenswechsel von Prompt, Schema oder Validator erhöht die Version.
+9. **Jede Abfrage auf Inhalte filtert nach der Projektkennung** (`docstore.py`, `store.py`). Fremde Kennungen verhalten sich wie «nicht gefunden». Klartext von Inhalten steht nie in Datenbankspalten, Dateien oder im Audit.

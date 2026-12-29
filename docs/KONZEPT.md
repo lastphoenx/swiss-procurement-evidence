@@ -87,11 +87,17 @@ Für jede Aussage: Anker existiert (sonst `UNKNOWN_ANCHOR`, hart), Anker gehört
 |---|---|---|
 | GET | `/v1/health` | ja |
 | POST | `/v1/validate` | ja (zustandslos) |
-| POST | `/v1/projects/{id}/documents` | M1 |
+| POST | `/v1/projects` (idempotent über `external_ref`, optional `retain_until`) | M1 |
+| POST | `/v1/projects/{id}/documents` (multipart: `meta` als JSON, optional `file`; oder `meta.sections`) | M1 |
+| GET | `/v1/projects/{id}/documents` | M1 |
+| GET | `/v1/projects/{id}/anchors/{anchor_id}` | M1 |
+| GET | `/v1/projects/{id}/versions/{version_id}/anchors?offset&limit` | M1 |
+| POST | `/v1/projects/{id}/validate` (gegen gespeicherte Anker; fremde Anker sind «unbekannt») | M1 |
+| DELETE | `/v1/projects/{id}` (Schlüssel, Dateien, Inhalte löschen; vor `retain_until` nur mit `?freigabe=true`) | M1 |
 | POST | `/v1/projects/{id}/tasks` (mit Idempotenz-Schlüssel) | M2/M3 |
 | GET | `/v1/runs/{id}` | M2/M3 |
-| GET | `/v1/anchors/{id}` | M1 |
-| DELETE | `/v1/projects/{id}` (Schlüssel löschen) | M1 |
+
+Anker-Pfade liegen unter dem Projekt (Abweichung vom ersten Entwurf `/v1/anchors/{id}`): so kann eine Anker-Kennung eines anderen Projekts nie aufgelöst werden. Fehler: `{"code", "message"}` mit 401, 403 (Datenklasse), 404, 409 (Aufbewahrung), 410 (gelöscht), 413, 422, 501 (Pseudonymisierung nicht installiert).
 
 Authentifizierung: Dienst-Token (Bearer). Rechte der Benutzer prüft die Anwendung; das Modul prüft Projekt und Datenklasse. Schema-Version in jeder Antwort; unbekannte Felder werden abgelehnt.
 
@@ -108,7 +114,7 @@ Zielwerte des Fachkonzepts als Vorschläge, nicht als Zusagen: Evidence-Recall@1
 | | Inhalt | Daten |
 |---|---|---|
 | **M0** | Repo, Vertrag, Validator, Gateway, Attrappe, Audit-Eintrag, Prüfskript | synthetisch |
-| M1 | Datenbank, Import mit Ankern (DOCX, XLSX, PDF), Pseudonymisierung, Projektschlüssel, Löschen | K0 |
+| **M1** (fertig, v0.2.0) | Datenbank, Import mit Ankern (DOCX, XLSX, PDF), Pseudonymisierung, Projektschlüssel, Löschen | K0 |
 | M2 | Suche (Volltext, Vektoren, RRF) und Long-Context-Weg; Messung; Tasks `derive_requirements`, `check_requirements`, `draft_section` | K0 |
 | M3 | `answer_question` (Clustering, Konsistenz, Antwortart), Verifier-Aufruf, Evidenzstufen | K0 / pseudonymisiert |
 | M4 | Messung mit Gold-Dateien, Bericht, Entscheid über Reranker und Graph | synthetisch |
