@@ -13,3 +13,7 @@ build/
 .ruff_cache/
 # Begleitdateien aus Windows-Zip-Archiven
 *.Zone.Identifier
+# Sicherungs- und Auslagerungsdateien von Editoren: können Geheimnisse enthalten
+*.swp
+.*.swp
+*.bak
