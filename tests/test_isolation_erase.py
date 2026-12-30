@@ -52,7 +52,7 @@ def test_erase_removes_content_key_and_files_but_keeps_audit(client, project, en
     upload(client, survivor, b"Anderes Projekt bleibt.", "b.txt")
     assert len(list((env["tmp"] / "data").rglob("*.bin"))) == 2
     result = client.delete(f"/v1/projects/{project}", headers=HEADERS).json()
-    assert result == {"status": "geloescht", "bereits": False, "anker": 1, "dateien": 1}
+    assert result == {"status": "geloescht", "bereits": False, "index": 0, "anker": 1, "dateien": 1}
     assert client.get(f"/v1/projects/{project}/documents", headers=HEADERS).status_code == 410
     assert upload(client, project, b"neu", "c.txt").status_code == 410
     assert [r.project_id for r in key_rows(env)] == [survivor]
@@ -63,7 +63,7 @@ def test_erase_removes_content_key_and_files_but_keeps_audit(client, project, en
     erased = [p for p in raw_rows(env, Project) if p.id == project][0]
     assert erased.status == "geloescht" and erased.erased_at is not None
     actions = [(e.action, e.detail) for e in raw_rows(env, AuditEvent) if e.object_id == project]
-    assert ("projekt geloescht", {"anker": 1, "dateien": 1, "freigabe": False}) in actions
+    assert ("projekt geloescht", {"index": 0, "anker": 1, "dateien": 1, "freigabe": False}) in actions
     assert not any(SECRET_TEXT in str(e.detail) for e in raw_rows(env, AuditEvent))
     assert client.delete(f"/v1/projects/{project}", headers=HEADERS).json()["bereits"] is True
     again = client.post("/v1/projects", json={"external_ref": "PRJ-1"}, headers=HEADERS)

@@ -29,7 +29,7 @@ Status: **0.1.0, M0** (Vertrag, Validator, Gateway, Attrappe, Audit-Eintrag). Da
 ## Installation (gepinnt, nie «neueste Version»)
 
 ```bash
-pip install "swiss-procurement-evidence @ git+https://github.com/lastphoenx/swiss-procurement-evidence.git@v0.2.0"
+pip install "swiss-procurement-evidence @ git+https://github.com/lastphoenx/swiss-procurement-evidence.git@v0.3.0"
 pip install "swiss-procurement-evidence[service] @ ..."   # mit REST-Dienst, Datenbank, Dokumentleser
 pip install "swiss-procurement-evidence[pii] @ ..."       # zusätzlich Pseudonymisierung
 ```

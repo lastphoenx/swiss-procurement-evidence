@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 
 from sqlalchemy import delete, func, select
@@ -10,7 +10,9 @@ from sqlalchemy.orm import Session
 
 from . import crypto
 from .errors import Conflict, Gone, NotFound
+from .gateway import ModelGateway
 from .models import Anchor, AuditEvent, Document, DocumentVersion, Project, ProjectKey
+from .policy import Policy
 from .vault import Vault
 
 
@@ -19,6 +21,9 @@ class Context:
     db: Session
     master_key: bytes
     vault: Vault
+    gateway: ModelGateway | None = None  # fehlt, wenn kein Modell eingerichtet ist: Volltext geht, Vektoren nicht
+    policy: Policy = field(default_factory=Policy)
+    embed_model: str = ""
 
 
 def audit(ctx: Context, project_ref: str, action: str, object_type: str, object_id: str, detail: dict | None = None) -> None:
@@ -72,7 +77,10 @@ def erase_project(ctx: Context, project_id: str, force: bool = False) -> dict:
         raise Conflict(
             f"Aufbewahrung bis {project.retain_until.isoformat()}; Löschen nur mit ausdrücklicher Freigabe.", "aufbewahrung"
         )
-    counts = {"anker": ctx.db.scalar(select(func.count()).select_from(Anchor).where(Anchor.project_id == project_id)) or 0}
+    from . import index  # hier erst, weil index selbst store importiert
+
+    anchors = select(func.count()).select_from(Anchor).where(Anchor.project_id == project_id)
+    counts = {"index": index.delete_project(ctx, project_id), "anker": ctx.db.scalar(anchors) or 0}
     ctx.db.execute(delete(Anchor).where(Anchor.project_id == project_id))
     ctx.db.execute(delete(DocumentVersion).where(DocumentVersion.project_id == project_id))
     ctx.db.execute(delete(Document).where(Document.project_id == project_id))

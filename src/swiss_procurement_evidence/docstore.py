@@ -126,3 +126,37 @@ def list_documents(ctx: Context, project_id: str) -> list[dict]:
             } for v in versions],
         })
     return result
+
+
+def iter_texts(ctx: Context, project_id: str, version_id: str):
+    """(anchor_id, Klartext) einer Version in Reihenfolge. Für den Index; nur innerhalb des Projekts."""
+    dek = project_key(ctx, project_id)
+    for row in ctx.db.scalars(
+        select(Anchor).where(Anchor.project_id == project_id, Anchor.version_id == version_id).order_by(Anchor.ordinal)
+    ):
+        yield row.anchor_id, crypto.decrypt_text(dek, row.text, f"anchor:{row.anchor_id}")
+
+
+def version_with_document(ctx: Context, project_id: str, version_id: str) -> tuple[DocumentVersion, Document]:
+    version = ctx.db.scalar(
+        select(DocumentVersion).where(DocumentVersion.id == version_id, DocumentVersion.project_id == project_id)
+    )
+    if version is None:
+        raise NotFound("Version nicht gefunden.")
+    return version, ctx.db.get(Document, version.document_id)
+
+
+def neighbours(ctx: Context, project_id: str, anchor_id: str, before: int, after: int) -> list[AnchorOut]:
+    """Der Anker mit den Nachbarn davor und danach (gleiche Version), für den Auszug im Protokoll."""
+    row = ctx.db.scalar(select(Anchor).where(Anchor.anchor_id == anchor_id, Anchor.project_id == project_id))
+    if row is None:
+        raise NotFound("Anker nicht gefunden.")
+    dek = project_key(ctx, project_id)
+    rows = ctx.db.scalars(
+        select(Anchor).where(
+            Anchor.project_id == project_id, Anchor.version_id == row.version_id,
+            Anchor.ordinal >= row.ordinal - before, Anchor.ordinal <= row.ordinal + after,
+        ).order_by(Anchor.ordinal)
+    ).all()
+    document_id = row.version_id.split("-v")[0]
+    return [_to_out(item, document_id, dek) for item in rows]

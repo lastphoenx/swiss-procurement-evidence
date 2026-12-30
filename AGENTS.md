@@ -8,4 +8,6 @@
 6. **Audit enthält nie Inhalt**, nur Hashes und Metadaten.
 7. Dateien höchstens 300 Zeilen, ruff Zeilenlänge 130, pytest muss grün sein. Keine neue Abhängigkeit ohne Grund (schwere Pakete nur als optionales Extra).
 8. Versionen werden nur über Tags veröffentlicht; ein Verhaltenswechsel von Prompt, Schema oder Validator erhöht die Version.
-9. **Jede Abfrage auf Inhalte filtert nach der Projektkennung** (`docstore.py`, `store.py`). Fremde Kennungen verhalten sich wie «nicht gefunden». Klartext von Inhalten steht nie in Datenbankspalten, Dateien oder im Audit.
+9. **Jede Abfrage auf Inhalte filtert nach der Projektkennung** (`docstore.py`, `store.py`). Fremde Kennungen verhalten sich wie «nicht gefunden». Klartext von Inhalten steht nie in Datenbankspalten, Dateien oder im Audit. Einzige Ausnahme sind die abgeleiteten Suchdaten (Wortstämme, Vektoren) in `anchor_index` (`index.py`): sie werden beim Löschen des Projekts mitgelöscht und nur aufgebaut, wenn die Datenklasse es erlaubt.
+10. **Tests auf PostgreSQL** brauchen das Image `pgvector/pgvector:pg18` (nicht das gewöhnliche `postgres`), sonst werden die Tests der Suche übersprungen: `TEST_DATABASE_URL=postgresql+psycopg://…`. PostgreSQL-Lauf und SQLite-Lauf sind beide Pflicht. Ausgaben mit `| tail -15` kürzen.
+11. **Bilder und Protokolle** zeigen Dokumentinhalt: immer `Cache-Control: no-store`, alle Texte maskieren (`html.escape`), nie an ein Modell senden, nie speichern ausser verschlüsselt.

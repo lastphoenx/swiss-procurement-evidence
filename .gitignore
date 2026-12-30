@@ -17,3 +17,7 @@ build/
 *.swp
 .*.swp
 *.bak
+# Sicherungen und Datenbank-Auszüge enthalten (verschlüsselte) Inhalte
+backups/
+*.sql
+*.sql.gz
