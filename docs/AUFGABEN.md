@@ -35,6 +35,8 @@ Die Fragen stammen aus dem Fragenverfahren einer Ausschreibung und sind zunächs
 
 **Gruppen und Hinweise.** Ähnliche Fragen werden gruppiert (`clusters`, Feld `cluster` je Eintrag): über die Wortüberlappung (`cluster_overlap`) und, wenn ein Embedding-Modell eingerichtet ist, über die Vektorähnlichkeit (`cluster_cosine`). Hinweise (`hints`): `UNEINHEITLICH` (ähnliche Fragen wurden unterschiedlich beantwortet) und `AENDERUNG_NOETIG`. Sie lenken die menschliche Prüfung; sie ändern nichts.
 
+**Anonymisierungs-Entwurf.** `POST /v1/projects/{id}/pseudonymize` (`texts: [{ref, text}]`, `terms: {Begriff: Ersatz}`, `detect_pii`) ersetzt Begriffe und erkennt Personenangaben. Der Dienst rechnet nur: nichts wird gespeichert, kein Modell gefragt, im Audit stehen nur Zahlen. Das Ergebnis ist ein **Entwurf**, den ein Mensch in der Anwendung prüft, von Hand bessert und freigibt. Das Paket `swiss-pii-anonymizer` (Extra `pii`) gehört dazu; ohne es antwortet der Dienst mit 501 `pii_nicht_installiert`, und die Anonymisierung bleibt Handarbeit in der Anwendung. Das Standard-Image enthält das Paket nicht (es zieht Flair/Torch mit und braucht Zugriff auf das Repository); wer es will, baut ein eigenes Image mit dem Extra.
+
 Frühere Antworten gehören als Dokumente der Art `qa` zu den Unterlagen (`source_kinds`) und dienen so der nächsten Runde als Quelle.
 
 ## Modus
