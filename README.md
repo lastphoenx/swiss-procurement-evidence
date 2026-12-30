@@ -4,9 +4,9 @@ Belegbare KI-Unterstützung für öffentliche Beschaffungen (Schweiz): Eine KI m
 
 Eigenständiges Modul, gedacht für den Einsatz hinter einer Fachanwendung (zuerst pm-hub) über eine versionierte REST-API (`/v1`). Gedacht für **lokale Modelle** (OpenAI-kompatibler Endpunkt); Modell-Aufrufe gehen nur an Hosts einer Allowlist.
 
-Status: **0.5.0, M3a** (vier KI-Aufgaben mit geprüften Belegen, neu: Fragen von Anbietern beantworten; Anpassung über eine Profil-Datei ohne Code). Das Konzept steht in [`docs/KONZEPT.md`](docs/KONZEPT.md).
+Status: **0.5.0, M3a** (vier KI-Aufgaben mit geprüften Belegen, neu: Fragen von Anbietern beantworten; Anpassung über eine Profil-Datei ohne Code). Stand des Patches: `14b1a12`. Das Konzept steht in [`docs/KONZEPT.md`](docs/KONZEPT.md).
 
-Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 87 grün und 11 übersprungen (10 brauchen PostgreSQL, eines das Modul `swiss-pii-anonymizer`); PostgreSQL 18 mit pgvector 97 grün und 1 übersprungen. Ausgeschrieben waren 92 grüne Prüfstücke auf SQLite und 102 auf PostgreSQL; der beigefügte Patch bringt 16 neue Prüfstücke statt 20 — die vier fehlenden folgen mit einem Nachreich-Patch (wie bei M2a die vier von `tests/test_validator.py`).
+Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 97 grün und 12 übersprungen (11 brauchen PostgreSQL, eines das Modul `swiss-pii-anonymizer`); PostgreSQL 18 mit pgvector 108 grün und 1 übersprungen. Die ausgeschriebenen Zahlen sind alle erreicht. Offen bleiben die vier Prüfstücke aus M2a (`tests/test_validator.py`), die der Patch von M2b-1 nicht nachgeliefert hat.
 
 ## Was heute drin ist
 
@@ -32,7 +32,8 @@ Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 87 grün und 11 übersprungen (
 | Embedding-Einstellung (Qwen3-Embedding-4B, Anweisung für Fragen, 1024 Dimensionen) | `embedding.py` |
 | Prüfskript für die lokalen Modelle (Kontextlänge, Embedding-Dimension, JSON-Schema) | `scripts/check_models.py` |
 | Messung der Embedding-Güte: Treffer@1, Treffer@3, MRR, Abstand — je Modell mit und ohne Anweisung, auf Wunsch auf 1024 Dimensionen gekürzt | `scripts/embedding_messung.py` |
-| Drei KI-Aufgaben als Entwurf mit geprüften Belegen (Ableiten, Prüfen, Entwerfen), Gesamt-, Fenster- und Such-Modus | `tasks.py`, `sources.py`, `task_results.py`, `routes_tasks.py` |
+| Vier KI-Aufgaben als Entwurf mit geprüften Belegen (Ableiten, Prüfen, Entwerfen, Fragen beantworten), Gesamt-, Fenster- und Such-Modus | `tasks.py`, `sources.py`, `task_results.py`, `routes_tasks.py` |
+| Antworten auf Anbieterfragen: Antwortarten, Änderungsvorschlag, Verifier ohne Modell, Gruppen ähnlicher Fragen, Hinweise | `answer_results.py`, `answer_text.py`, `questions.py` |
 | Anpassbare Grenzen, Kategorien und Zusatzanweisungen der Aufgaben über eine Profil-Datei | `profile.py`, `profiles/beispiel.json` |
 | Messung der Aufgaben gegen das echte Modell, nur erfundene Unterlagen, Ausgabe nur Zahlen | `scripts/check_tasks.py` |
 
