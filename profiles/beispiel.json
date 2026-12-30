@@ -1,0 +1,14 @@
+{
+  "long_context_chars": 60000,
+  "top_k": 12,
+  "max_windows": 6,
+  "max_requirements": 30,
+  "max_items": 40,
+  "thinking": null,
+  "categories": ["funktional", "nicht_funktional", "betrieb", "sicherheit", "datenschutz", "rahmenbedingung"],
+  "source_kinds": ["pflichtenheft", "anhang", "qa", "sonstiges"],
+  "extra_instructions": {
+    "derive_requirements": "Verwende die Wörter «Anbieterin» und «Auftraggeberin» statt «Lieferant» und «Kunde».",
+    "draft_section": "Schreibe jeden Satz im Präsens."
+  }
+}

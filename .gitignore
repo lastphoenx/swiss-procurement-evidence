@@ -21,3 +21,5 @@ build/
 backups/
 *.sql
 *.sql.gz
+# Installationsspezifisches Profil der KI-Aufgaben (Vorlage: profiles/beispiel.json)
+config/

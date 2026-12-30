@@ -36,7 +36,7 @@ Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 72 grün und 10 übersprungen; 
 ## Installation (gepinnt, nie «neueste Version»)
 
 ```bash
-pip install "swiss-procurement-evidence @ git+https://github.com/lastphoenx/swiss-procurement-evidence.git@v0.3.0"
+pip install "swiss-procurement-evidence @ git+https://github.com/lastphoenx/swiss-procurement-evidence.git@v0.4.0"
 pip install "swiss-procurement-evidence[service] @ ..."   # mit REST-Dienst, Datenbank, Dokumentleser
 pip install "swiss-procurement-evidence[pii] @ ..."       # zusätzlich Pseudonymisierung
 ```

@@ -70,7 +70,7 @@ def add_version(
     return version
 
 
-def _to_out(row: Anchor, document_id: str, dek: bytes) -> AnchorOut:
+def to_out(row: Anchor, document_id: str, dek: bytes) -> AnchorOut:
     return AnchorOut(
         anchor_id=row.anchor_id, document_id=document_id, version_id=row.version_id,
         text=crypto.decrypt_text(dek, row.text, f"anchor:{row.anchor_id}"), text_hash=row.text_hash, page=row.page, cell=row.cell,
@@ -82,7 +82,7 @@ def get_anchor(ctx: Context, project_id: str, anchor_id: str) -> AnchorOut:
     row = ctx.db.scalar(select(Anchor).where(Anchor.anchor_id == anchor_id, Anchor.project_id == project_id))
     if row is None:
         raise NotFound("Anker nicht gefunden.")
-    return _to_out(row, row.version_id.split("-v")[0], project_key(ctx, project_id))
+    return to_out(row, row.version_id.split("-v")[0], project_key(ctx, project_id))
 
 
 def anchors_by_ids(ctx: Context, project_id: str, ids: Sequence[str]) -> dict[str, AnchorOut]:
@@ -91,7 +91,7 @@ def anchors_by_ids(ctx: Context, project_id: str, ids: Sequence[str]) -> dict[st
         return {}
     rows = ctx.db.scalars(select(Anchor).where(Anchor.project_id == project_id, Anchor.anchor_id.in_(list(ids)))).all()
     dek = project_key(ctx, project_id)
-    return {row.anchor_id: _to_out(row, row.version_id.split("-v")[0], dek) for row in rows}
+    return {row.anchor_id: to_out(row, row.version_id.split("-v")[0], dek) for row in rows}
 
 
 def page_anchors(ctx: Context, project_id: str, version_id: str, offset: int, limit: int) -> list[AnchorOut]:
@@ -106,7 +106,7 @@ def page_anchors(ctx: Context, project_id: str, version_id: str, offset: int, li
         .order_by(Anchor.ordinal).offset(offset).limit(limit)
     ).all()
     dek = project_key(ctx, project_id)
-    return [_to_out(row, version.document_id, dek) for row in rows]
+    return [to_out(row, version.document_id, dek) for row in rows]
 
 
 def list_documents(ctx: Context, project_id: str) -> list[dict]:
@@ -159,4 +159,29 @@ def neighbours(ctx: Context, project_id: str, anchor_id: str, before: int, after
         ).order_by(Anchor.ordinal)
     ).all()
     document_id = row.version_id.split("-v")[0]
-    return [_to_out(item, document_id, dek) for item in rows]
+    return [to_out(item, document_id, dek) for item in rows]
+
+
+def current_rows(
+    ctx: Context, project_id: str, kinds: Sequence[str], document_ids: Sequence[str] | None = None
+) -> list[tuple[Anchor, Document]]:
+    """Anker der neuesten importierten Version jedes Dokuments (Reihenfolge: Dokument, Position), noch verschlüsselt."""
+    query = select(Document).where(Document.project_id == project_id, Document.kind.in_(list(kinds)))
+    query = query.order_by(Document.created_at, Document.id)
+    if document_ids is not None:
+        query = query.where(Document.id.in_(list(document_ids)))
+    result = []
+    for document in ctx.db.scalars(query).all():
+        version = ctx.db.scalar(
+            select(DocumentVersion)
+            .where(DocumentVersion.document_id == document.id, DocumentVersion.project_id == project_id,
+                   DocumentVersion.status == "importiert")
+            .order_by(DocumentVersion.number.desc()).limit(1)
+        )
+        if version is None:
+            continue
+        rows = ctx.db.scalars(
+            select(Anchor).where(Anchor.project_id == project_id, Anchor.version_id == version.id).order_by(Anchor.ordinal)
+        ).all()
+        result.extend((row, document) for row in rows)
+    return result

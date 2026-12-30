@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, FastAPI, File, Form, Header, HTTPExcepti
 from fastapi.responses import JSONResponse
 from pydantic import Field, ValidationError
 
-from . import __version__, docstore, routes_evidence, service, store
+from . import __version__, docstore, routes_evidence, routes_tasks, service, store
 from .errors import Rejected, ServiceError, TooLarge
 from .schemas import SCHEMA_VERSION, Anchor, Claim, DataClass, Issue, Strict
 from .validator import validate_claims
@@ -162,5 +162,6 @@ def create_app(service_token: Optional[str], open_context: Optional[Callable] = 
             return _check(validate_claims(request.claims, anchors, request.allowed_anchor_ids))
 
     routes_evidence.add(router, context)
+    routes_tasks.add(router, context)
     app.include_router(router)
     return app

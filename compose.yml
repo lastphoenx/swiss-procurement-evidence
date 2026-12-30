@@ -37,6 +37,7 @@ services:
     secrets: [db_password]
     volumes:
       - ./data:/data
+      - ./config:/config:ro   # optional: Profil der KI-Aufgaben (profil.json), siehe docs/AUFGABEN.md
       - ./.secrets/master.key:/run/secrets/spe_master_key:ro
     ports:
       - "127.0.0.1:8100:8100"   # nur lokal erreichbar; pm-hub spricht den Dienst über das Docker-Netz an

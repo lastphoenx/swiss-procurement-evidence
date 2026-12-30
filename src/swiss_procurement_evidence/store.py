@@ -13,6 +13,7 @@ from .errors import Conflict, Gone, NotFound
 from .gateway import ModelGateway
 from .models import Anchor, AuditEvent, Document, DocumentVersion, Project, ProjectKey
 from .policy import Policy
+from .profile import Profile
 from .vault import Vault
 
 
@@ -24,6 +25,7 @@ class Context:
     gateway: ModelGateway | None = None  # fehlt, wenn kein Modell eingerichtet ist: Volltext geht, Vektoren nicht
     policy: Policy = field(default_factory=Policy)
     embed_model: str = ""
+    profile: Profile = field(default_factory=Profile)
 
 
 def audit(ctx: Context, project_ref: str, action: str, object_type: str, object_id: str, detail: dict | None = None) -> None:

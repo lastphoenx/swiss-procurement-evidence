@@ -34,12 +34,14 @@ Der Pfad des Repos ist maschinenverschieden: in der Entwickler-WSL `~/work/swiss
 
 4. **Netz eintragen** (`docker network ls`): `SPE_PMHUB_NETWORK` ist das App-Netz von pm-hub (Server: `ki-hub_hub`, Entwicklerstapel in der WSL: `projektsuite_dev`). Der Dienst hängt nur noch dort und in seinem eigenen internen Netz.
 
-5. **Suche aktivieren.** Der Aufbau des Index sendet Texte an das Embedding-Modell. `SPE_MAX_CLASS` bleibt auf `K0`, bis Datenschutz und IT-Sicherheit lokale Modelle für Klasse K1 (intern) freigegeben haben; Pflichtenhefte von Projekten sind meist K1. Bis dahin lehnt der Dienst den Aufbau mit «403 datenklasse» ab (im Audit vermerkt). Ohne eingerichtetes Modell (`SPE_LLM_URL` leer) laufen Import, Protokolle und die Bilder trotzdem; Index und Suche melden dann «kein_modell».
+5. **Profil der KI-Aufgaben (optional).** Grenzen, Kategorien und Zusatzanweisungen der KI-Aufgaben sind Konfiguration, nicht Code: `mkdir -p config && cp profiles/beispiel.json config/profil.json`, Werte anpassen und in `.env` `SPE_PROFILE_FILE=/config/profil.json` setzen. Ohne Datei gelten die Standardwerte. Ein Tippfehler in der Datei verhindert den Start mit einer Meldung, die die Datei und das Feld nennt. Einzelheiten: `docs/AUFGABEN.md`.
+
+6. **Suche aktivieren.** Der Aufbau des Index sendet Texte an das Embedding-Modell. `SPE_MAX_CLASS` bleibt auf `K0`, bis Datenschutz und IT-Sicherheit lokale Modelle für Klasse K1 (intern) freigegeben haben; Pflichtenhefte von Projekten sind meist K1. Bis dahin lehnt der Dienst den Aufbau mit «403 datenklasse» ab (im Audit vermerkt). Ohne eingerichtetes Modell (`SPE_LLM_URL` leer) laufen Import, Protokolle und die Bilder trotzdem; Index und Suche melden dann «kein_modell».
 
 ## 2. Starten und prüfen
 
 ```bash
-mkdir -p data
+mkdir -p data config
 docker compose up -d --build
 for i in $(seq 1 30); do out=$(curl -sf http://127.0.0.1:8100/v1/health) && { echo "nach ${i} Versuch(en): $out"; break; }; sleep 2; done
 [ -n "$out" ] || echo "auch nach 60 s keine Antwort"
