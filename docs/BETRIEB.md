@@ -64,15 +64,28 @@ Das Skript legt die Dateien in `backups/` ab (ignoriert, nie ins Git) und bricht
 
 Die Projektkennungen, die pm-hub in `evidence_links` gespeichert hat, bleiben gültig, wenn die Daten mitwandern. Der Dienst steht während des Umzugs still.
 
+**Vorher zählen, ob überhaupt etwas mitwandert.** Ohne Dokumente in der alten Datenbank und ohne Zeilen in `evidence_links` von pm-hub entfällt der Umzug; leere Projektzeilen aus früheren Prüfläufen brauchen nicht mit.
+
+```bash
+docker exec projektsuite-db-1 psql -U projektsuite -d spe -tAc "select 'dokumente='||count(*) from documents"
+docker exec projektsuite-db-1 psql -U projektsuite -d projektsuite -tAc "select 'gemerkt_in_pm_hub='||count(*) from evidence_links"
+```
+
+**Zwei Bedingungen vor dem Einspielen.** Die Zieldatenbank muss noch leer sein, und PostgreSQL muss durchgestartet sein: ein Einspielbefehl direkt nach `up -d db` scheitert, weil der Socket erst nach der Initialisierung besteht («No such file or directory»), und eine leere Abfrageantwort darf nicht als «nichts zu tun» gelesen werden. Darum Warteschleife, dann die Abfrage — sie muss `f` liefern:
+
 ```bash
 docker compose stop evidence
 docker compose up -d db
+for i in $(seq 1 30); do docker compose exec -T db pg_isready -U spe -d spe >/dev/null 2>&1 && break; sleep 2; done
+docker compose exec -T db psql -U spe -d spe -tAc 'select to_regclass($$public.projects$$) is null'
 docker exec projektsuite-db-1 pg_dump -U projektsuite -d spe --no-owner > spe-umzug.sql
 test "$(wc -c < spe-umzug.sql)" -gt 1000 && docker compose exec -T db psql -U spe -d spe -v ON_ERROR_STOP=1 < spe-umzug.sql
 docker compose up -d --build
 ```
 
-Nach der Kontrolle (Health, ein Projekt im Tab «Belege» abgleichen) die Datei `spe-umzug.sql` löschen (`rm` mit vollem Pfad) und erst dann in der alten Datenbank `DROP DATABASE spe; DROP ROLE spe;` ausführen. Erst wenn der alte Stand weg ist, gibt es nur noch eine Kopie der Daten; vorher eine Sicherung mit `scripts/backup.sh` ziehen. Ohne bestehende Daten entfällt der Umzug.
+Liefert die Abfrage `t`, hat der Dienst die neue Datenbank beim ersten Start schon gewandert — die Tabellen bestehen dann, die Sicherung lässt sich nicht darüber spielen. Dann `docker compose stop evidence db && docker compose rm -f db && docker volume rm swiss-procurement-evidence_spe_db` und von vorn; solange das Volume keine eigenen Daten trägt, ist das verlustfrei. Mit eigenen Daten in der neuen Datenbank stattdessen nur die Zeilen spielen (`pg_dump --data-only --exclude-table=alembic_version`).
+
+Nach der Kontrolle (Health, ein Projekt im Tab «Belege» abgleichen) die Datei `spe-umzug.sql` löschen (`rm` mit vollem Pfad) und erst dann in der alten Datenbank `DROP DATABASE spe; DROP ROLE spe;` ausführen. Erst wenn der alte Stand weg ist, gibt es nur noch eine Kopie der Daten; vorher eine Sicherung mit `scripts/backup.sh` ziehen.
 
 ## 4. Löschen und Aufbewahrung
 
