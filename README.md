@@ -4,9 +4,9 @@ Belegbare KI-Unterstützung für öffentliche Beschaffungen (Schweiz): Eine KI m
 
 Eigenständiges Modul, gedacht für den Einsatz hinter einer Fachanwendung (zuerst pm-hub) über eine versionierte REST-API (`/v1`). Gedacht für **lokale Modelle** (OpenAI-kompatibler Endpunkt); Modell-Aufrufe gehen nur an Hosts einer Allowlist.
 
-Status: **0.3.0, M2a** (eigener Datenbank-Container, Suche über Wortstämme und Vektoren, Beweisbild, Nachweisprotokoll). Stand des Patches: `b025e5a`. Das Konzept steht in [`docs/KONZEPT.md`](docs/KONZEPT.md).
+Status: **0.4.0, M2b-1** (drei KI-Aufgaben mit geprüften Belegen, Anpassung über eine Profil-Datei ohne Code). Stand des Patches: `6d9d588`. Das Konzept steht in [`docs/KONZEPT.md`](docs/KONZEPT.md).
 
-Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 72 grün und 10 übersprungen; PostgreSQL 18 mit pgvector 81 grün und 1 übersprungen (braucht die Zusatzgruppe `pii`). Der beigefügte Patch enthielt 82 statt der ausgeschriebenen 86 Prüfstücke (`tests/test_validator.py` fehlt ganz, die letzte Datei endet an ihrem letzten Prüfstück) — die vier fehlenden Prüfstücke folgen mit einem Nachreich-Patch.
+Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 87 grün und 11 übersprungen (10 brauchen PostgreSQL, eines das Modul `swiss-pii-anonymizer`); PostgreSQL 18 mit pgvector 97 grün und 1 übersprungen. Ausgeschrieben waren 92 grüne Prüfstücke auf SQLite und 102 auf PostgreSQL; der beigefügte Patch bringt 16 neue Prüfstücke statt 20 — die vier fehlenden folgen mit einem Nachreich-Patch (wie bei M2a die vier von `tests/test_validator.py`).
 
 ## Was heute drin ist
 
@@ -32,6 +32,9 @@ Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 72 grün und 10 übersprungen; 
 | Embedding-Einstellung (Qwen3-Embedding-4B, Anweisung für Fragen, 1024 Dimensionen) | `embedding.py` |
 | Prüfskript für die lokalen Modelle (Kontextlänge, Embedding-Dimension, JSON-Schema) | `scripts/check_models.py` |
 | Messung der Embedding-Güte: Treffer@1, Treffer@3, MRR, Abstand — je Modell mit und ohne Anweisung, auf Wunsch auf 1024 Dimensionen gekürzt | `scripts/embedding_messung.py` |
+| Drei KI-Aufgaben als Entwurf mit geprüften Belegen (Ableiten, Prüfen, Entwerfen), Gesamt-, Fenster- und Such-Modus | `tasks.py`, `sources.py`, `task_results.py`, `routes_tasks.py` |
+| Anpassbare Grenzen, Kategorien und Zusatzanweisungen der Aufgaben über eine Profil-Datei | `profile.py`, `profiles/beispiel.json` |
+| Messung der Aufgaben gegen das echte Modell, nur erfundene Unterlagen, Ausgabe nur Zahlen | `scripts/check_tasks.py` |
 
 ## Installation (gepinnt, nie «neueste Version»)
 
