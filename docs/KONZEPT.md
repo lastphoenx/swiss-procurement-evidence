@@ -115,7 +115,8 @@ Zielwerte des Fachkonzepts als Vorschläge, nicht als Zusagen: Evidence-Recall@1
 |---|---|---|
 | **M0** | Repo, Vertrag, Validator, Gateway, Attrappe, Audit-Eintrag, Prüfskript | synthetisch |
 | **M1** (fertig, v0.2.0) | Datenbank, Import mit Ankern (DOCX, XLSX, PDF), Pseudonymisierung, Projektschlüssel, Löschen | K0 |
-| M2 | Suche (Volltext, Vektoren, RRF) und Long-Context-Weg; Messung; Tasks `derive_requirements`, `check_requirements`, `draft_section` | K0 |
+| **M2a** (fertig, v0.3.0) | Suche (deutsche Wortstämme, Vektoren, RRF) mit Index je Anker, eigener Datenbank-Container, Beweisbild und Nachweisprotokoll (HTML, Word) | K0 |
+| M2b (offen) | Long-Context-Weg; Messung; Aufgaben `derive_requirements`, `check_requirements`, `draft_section` | K0 |
 | M3 | `answer_question` (Clustering, Konsistenz, Antwortart), Verifier-Aufruf, Evidenzstufen | K0 / pseudonymisiert |
 | M4 | Messung mit Gold-Dateien, Bericht, Entscheid über Reranker und Graph | synthetisch |
 | später | `assess_offer`, Kalibrierung, Graph | nach Freigabe Datenschutz/IS |

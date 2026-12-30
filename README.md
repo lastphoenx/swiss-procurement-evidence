@@ -4,7 +4,9 @@ Belegbare KI-Unterstützung für öffentliche Beschaffungen (Schweiz): Eine KI m
 
 Eigenständiges Modul, gedacht für den Einsatz hinter einer Fachanwendung (zuerst pm-hub) über eine versionierte REST-API (`/v1`). Gedacht für **lokale Modelle** (OpenAI-kompatibler Endpunkt); Modell-Aufrufe gehen nur an Hosts einer Allowlist.
 
-Status: **0.1.0, M0** (Vertrag, Validator, Gateway, Attrappe, Audit-Eintrag). Das Konzept steht in [`docs/KONZEPT.md`](docs/KONZEPT.md).
+Status: **0.3.0, M2a** (eigener Datenbank-Container, Suche über Wortstämme und Vektoren, Beweisbild, Nachweisprotokoll). Stand des Patches: `b025e5a`. Das Konzept steht in [`docs/KONZEPT.md`](docs/KONZEPT.md).
+
+Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 72 grün und 10 übersprungen; PostgreSQL 18 mit pgvector 81 grün und 1 übersprungen (braucht die Zusatzgruppe `pii`). Der beigefügte Patch enthielt 82 statt der ausgeschriebenen 86 Prüfstücke (`tests/test_validator.py` fehlt ganz, die letzte Datei endet an ihrem letzten Prüfstück) — die vier fehlenden Prüfstücke folgen mit einem Nachreich-Patch.
 
 ## Was heute drin ist
 
@@ -21,7 +23,12 @@ Status: **0.1.0, M0** (Vertrag, Validator, Gateway, Attrappe, Audit-Eintrag). Da
 | Lesen von DOCX, XLSX, PDF (Textschicht), Text, strukturierten Abschnitten → Anker | `parsers/` |
 | Pseudonymisierung vor dem Speichern (Firmenliste, optional Personen) über swiss-pii-anonymizer | `pseudo.py` |
 | Verschlüsselung je Projekt (AES-256-GCM, Datenschlüssel vom Hauptschlüssel umhüllt) und Löschen durch Schlüsselvernichtung | `crypto.py`, `store.py`, `vault.py` |
-| Datenbank (SQLAlchemy, Alembic-Migration 0001), eigene Datenbank des Moduls | `models.py`, `alembic/` |
+| Datenbank (SQLAlchemy, Alembic-Migrationen 0001 und 0002), eigene PostgreSQL-18-Instanz mit pgvector im eigenen Container | `models.py`, `alembic/`, `compose.yml` |
+| Suchindex je Anker: deutsche Wortstämme und Vektoren, nur auf PostgreSQL, beim Löschen mitentfernt | `index.py` |
+| Suche: Volltext und Vektoren, zusammengeführt durch Reciprocal Rank Fusion | `search.py` |
+| Seitenbild einer Fundstelle (PDF-Seite als PNG, Textstelle gelb markiert) | `render.py` |
+| Nachweisprotokoll als HTML oder Word, bei Bedarf erzeugt und nie zwischengespeichert | `protocol.py`, `protocol_html.py`, `protocol_docx.py`, `routes_evidence.py` |
+| Sicherung von Datenbank und verschlüsselter Ablage | `scripts/backup.sh` |
 | Embedding-Einstellung (Qwen3-Embedding-4B, Anweisung für Fragen, 1024 Dimensionen) | `embedding.py` |
 | Prüfskript für die lokalen Modelle (Kontextlänge, Embedding-Dimension, JSON-Schema) | `scripts/check_models.py` |
 | Messung der Embedding-Güte: Treffer@1, Treffer@3, MRR, Abstand — je Modell mit und ohne Anweisung, auf Wunsch auf 1024 Dimensionen gekürzt | `scripts/embedding_messung.py` |
@@ -39,9 +46,12 @@ Eine Bewertung muss reproduzierbar bleiben. Darum zeigt jede Anwendung auf einen
 ## Entwicklung
 
 ```bash
-pip install -e ".[test]"
+pip install -e ".[dev,service]"
 pytest && ruff check .
 ```
+
+Zwei Läufe sind Pflicht: einer auf SQLite (ohne Angabe), einer auf PostgreSQL mit pgvector
+(`TEST_DATABASE_URL=postgresql+psycopg://…`, Image `pgvector/pgvector:pg18`) — sonst überspringt die Suche.
 
 ## Konfiguration (Umgebungsvariablen, nie im Repository)
 
@@ -62,7 +72,7 @@ Bestehende Dateien werden nie überschrieben: sie tragen die Werte dieser Instal
 ## Betrieb als Dienst
 
 Der Dienst läuft als eigener Container neben pm-hub, mit eigener Datenbank und eigenem Hauptschlüssel: siehe `docs/BETRIEB.md`.
-Zusätzliche Einstellungen: `SPE_DATABASE_URL` und `SPE_SERVICE_TOKEN` (in `secrets.env`), `SPE_DATA_DIR`, `SPE_MASTER_KEY_FILE`, `SPE_MAX_UPLOAD_MB` (Standard 50), `SPE_MAX_STORE_CLASS` (Standard `K2`; `K3` wird nie gespeichert).
+Zusätzliche Einstellungen: `SPE_SERVICE_TOKEN` (in `secrets.env`), `SPE_DATA_DIR`, `SPE_MASTER_KEY_FILE`, `SPE_MAX_UPLOAD_MB` (Standard 50), `SPE_MAX_STORE_CLASS` (Standard `K2`; `K3` wird nie gespeichert). Das Passwort der Datenbank steht in `.secrets/db.password` (Rechte 644); eine alte Zeile `SPE_DATABASE_URL` in `secrets.env` wird von `compose.yml` überschrieben und kann stehen bleiben.
 
 ## Regeln für dieses Repository
 
