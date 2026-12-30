@@ -4,9 +4,9 @@ Belegbare KI-Unterstützung für öffentliche Beschaffungen (Schweiz): Eine KI m
 
 Eigenständiges Modul, gedacht für den Einsatz hinter einer Fachanwendung (zuerst pm-hub) über eine versionierte REST-API (`/v1`). Gedacht für **lokale Modelle** (OpenAI-kompatibler Endpunkt); Modell-Aufrufe gehen nur an Hosts einer Allowlist.
 
-Status: **0.5.1, M3b-Modul** (vier KI-Aufgaben mit geprüften Belegen, neu: Fragen von Anbietern beantworten und Anonymisierungs-Entwurf; Anpassung über eine Profil-Datei ohne Code). Stand des Patches: `<Hash>`. Das Konzept steht in [`docs/KONZEPT.md`](docs/KONZEPT.md).
+Status: **0.5.1, M3b-Modul** (vier KI-Aufgaben mit geprüften Belegen, Fragen von Anbietern beantworten, Anonymisierungs-Entwurf; Anpassung über eine Profil-Datei ohne Code). Stand des Patches: `9678643`. Das Konzept steht in [`docs/KONZEPT.md`](docs/KONZEPT.md).
 
-Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 97 grün und 12 übersprungen (11 brauchen PostgreSQL, eines das Modul `swiss-pii-anonymizer`); PostgreSQL 18 mit pgvector 108 grün und 1 übersprungen. Die ausgeschriebenen Zahlen sind alle erreicht. Offen bleiben die vier Prüfstücke aus M2a (`tests/test_validator.py`), die der Patch von M2b-1 nicht nachgeliefert hat.
+Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 100 grün und 12 übersprungen (11 brauchen PostgreSQL, eines das Modul `swiss-pii-anonymizer`); PostgreSQL 18 mit pgvector 111 grün und 1 übersprungen. Die ausgeschriebenen Zahlen sind erreicht. Offen bleiben die vier Prüfstücke aus M2a (`tests/test_validator.py`), die der Patch von M2b-1 nicht nachgeliefert hat.
 
 ## Was heute drin ist
 
