@@ -20,7 +20,7 @@ def test_derive_keeps_only_validated_items(client, project, env):
     answer = run(client, project, "derive_requirements")
     assert answer.status_code == 200
     body = answer.json()
-    assert body["draft"] is True and body["mode"] == "gesamt" and body["prompt_version"] == "1" and body["chat_model"] == "fake-chat"
+    assert body["draft"] is True and body["mode"] == "gesamt" and body["prompt_version"] == "2" and body["chat_model"] == "fake-chat"
     assert [i["text"] for i in body["items"]] == [
         "Produktive Daten liegen in der Schweiz.", "Backups werden 30 Tage aufbewahrt.", "Unbekannte Kategorie."]
     first, second, third = body["items"]
@@ -104,5 +104,5 @@ def test_audit_has_counts_only(client, project, env):
     run(client, project, "derive_requirements", focus="Datenhaltung")
     event = [e for e in raw_rows(env, AuditEvent) if e.action == "aufgabe ausgefuehrt"][0]
     assert event.detail == {"aufgabe": "derive_requirements", "modus": "gesamt", "quellen": 4, "ergebnisse": 1, "verworfen": 0,
-                            "pruefungen": {}, "hart": 0, "prompt": "1"}
+                            "pruefungen": {}, "hart": 0, "prompt": "2"}
     assert "Schweiz" not in str(event.detail) and len(event.action) <= 40

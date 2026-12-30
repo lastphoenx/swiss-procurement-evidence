@@ -4,7 +4,7 @@ Belegbare KI-Unterstützung für öffentliche Beschaffungen (Schweiz): Eine KI m
 
 Eigenständiges Modul, gedacht für den Einsatz hinter einer Fachanwendung (zuerst pm-hub) über eine versionierte REST-API (`/v1`). Gedacht für **lokale Modelle** (OpenAI-kompatibler Endpunkt); Modell-Aufrufe gehen nur an Hosts einer Allowlist.
 
-Status: **0.4.0, M2b-1** (drei KI-Aufgaben mit geprüften Belegen, Anpassung über eine Profil-Datei ohne Code). Stand des Patches: `6d9d588`. Das Konzept steht in [`docs/KONZEPT.md`](docs/KONZEPT.md).
+Status: **0.5.0, M3a** (vier KI-Aufgaben mit geprüften Belegen, neu: Fragen von Anbietern beantworten; Anpassung über eine Profil-Datei ohne Code). Das Konzept steht in [`docs/KONZEPT.md`](docs/KONZEPT.md).
 
 Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 87 grün und 11 übersprungen (10 brauchen PostgreSQL, eines das Modul `swiss-pii-anonymizer`); PostgreSQL 18 mit pgvector 97 grün und 1 übersprungen. Ausgeschrieben waren 92 grüne Prüfstücke auf SQLite und 102 auf PostgreSQL; der beigefügte Patch bringt 16 neue Prüfstücke statt 20 — die vier fehlenden folgen mit einem Nachreich-Patch (wie bei M2a die vier von `tests/test_validator.py`).
 
@@ -39,7 +39,7 @@ Geprüft am 30.12.2026: Ruff ohne Befund; SQLite 87 grün und 11 übersprungen (
 ## Installation (gepinnt, nie «neueste Version»)
 
 ```bash
-pip install "swiss-procurement-evidence @ git+https://github.com/lastphoenx/swiss-procurement-evidence.git@v0.4.0"
+pip install "swiss-procurement-evidence @ git+https://github.com/lastphoenx/swiss-procurement-evidence.git@v0.5.0"
 pip install "swiss-procurement-evidence[service] @ ..."   # mit REST-Dienst, Datenbank, Dokumentleser
 pip install "swiss-procurement-evidence[pii] @ ..."       # zusätzlich Pseudonymisierung
 ```

@@ -116,8 +116,9 @@ Zielwerte des Fachkonzepts als Vorschläge, nicht als Zusagen: Evidence-Recall@1
 | **M0** | Repo, Vertrag, Validator, Gateway, Attrappe, Audit-Eintrag, Prüfskript | synthetisch |
 | **M1** (fertig, v0.2.0) | Datenbank, Import mit Ankern (DOCX, XLSX, PDF), Pseudonymisierung, Projektschlüssel, Löschen | K0 |
 | **M2a** (fertig, v0.3.0) | Suche (deutsche Wortstämme, Vektoren, RRF) mit Index je Anker, eigener Datenbank-Container, Beweisbild und Nachweisprotokoll (HTML, Word) | K0 |
-| M2b (offen) | Long-Context-Weg; Messung; Aufgaben `derive_requirements`, `check_requirements`, `draft_section` | K0 |
-| M3 | `answer_question` (Clustering, Konsistenz, Antwortart), Verifier-Aufruf, Evidenzstufen | K0 / pseudonymisiert |
+| **M2b-1** (fertig, v0.4.0) | Long-Context-Weg; Aufgaben `derive_requirements`, `check_requirements`, `draft_section`; Profil-Datei | K0 |
+| **M3a** (fertig, v0.5.0) | `answer_question` mit Antwortart, Verifier, Gruppen ähnlicher Fragen, Hinweisen; Freigabe der anonymisierten Fragen | freigegebene Fragen (Klasse per Profil) |
+| M3b | Anbindung in der Fachanwendung: Fragen aus der simap-Excel-Datei, Anonymisierung, Freigabe, Entscheid | K2 → anonymisiert |
 | M4 | Messung mit Gold-Dateien, Bericht, Entscheid über Reranker und Graph | synthetisch |
 | später | `assess_offer`, Kalibrierung, Graph | nach Freigabe Datenschutz/IS |
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from . import tasks
-from .task_schemas import CheckRequest, DeriveRequest, DraftRequest, TaskResult
+from .task_schemas import AnswerRequest, CheckRequest, DeriveRequest, DraftRequest, TaskResult
 
 
 def add(router: APIRouter, context) -> None:
@@ -22,3 +22,8 @@ def add(router: APIRouter, context) -> None:
     def draft_section(project_id: str, body: DraftRequest) -> TaskResult:
         with context() as ctx:
             return tasks.run(ctx, project_id, "draft_section", body)
+
+    @router.post("/{project_id}/tasks/answer_question")
+    def answer_question(project_id: str, body: AnswerRequest) -> TaskResult:
+        with context() as ctx:
+            return tasks.run(ctx, project_id, "answer_question", body)

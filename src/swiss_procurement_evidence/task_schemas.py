@@ -47,6 +47,21 @@ class DraftOut(Strict):
     sentences: list[DraftSentence]
 
 
+AnswerKind = Literal["bestaetigt", "praezisiert", "verweis", "offen", "aenderung_noetig"]
+
+
+class AnswerItem(Strict):
+    ref: str
+    kind: AnswerKind
+    answer: str  # leer bei «offen»
+    change: str  # nur bei «aenderung_noetig»: die nötige Änderung in einem Satz, sonst leer
+    evidence: list[Quote]
+
+
+class AnswerOut(Strict):
+    answers: list[AnswerItem]
+
+
 # --- Aufträge der Anwendung ---
 
 
@@ -73,6 +88,16 @@ class DraftRequest(TaskBase):
     purpose: str = Field(default="", max_length=1000)  # worüber der Abschnitt Auskunft geben soll
 
 
+class QuestionIn(Strict):
+    ref: str = Field(min_length=1, max_length=60)  # Kennung in der Anwendung (z. B. Fragenummer)
+    text: str = Field(min_length=1, max_length=2000)  # anonymisiert und freigegeben
+
+
+class AnswerRequest(TaskBase):
+    questions: list[QuestionIn] = Field(min_length=1, max_length=100)
+    released: bool = False  # die Anwendung bestätigt: anonymisiert, geprüft und von einem Menschen für die KI freigegeben
+
+
 # --- Antwort ---
 
 
@@ -97,6 +122,21 @@ class ResultItem(Strict):
     confidence: Optional[Literal["hoch", "mittel", "niedrig"]] = None  # Regel aus prüfbaren Merkmalen, keine Wahrscheinlichkeit
     note: str = ""
     evidence: list[EvidenceOut] = Field(default_factory=list)
+    # nur bei answer_question: Antwortart, Änderungsvorschlag und Gruppe ähnlicher Fragen
+    answer_kind: Optional[AnswerKind] = None
+    change: Optional[str] = None
+    cluster: Optional[int] = None
+
+
+class Cluster(Strict):
+    id: int
+    refs: list[str]  # Fragen, die einander ähneln
+
+
+class Hint(Strict):
+    code: Literal["UNEINHEITLICH", "AENDERUNG_NOETIG"]
+    refs: list[str]
+    text: str
 
 
 class TaskResult(Strict):
@@ -111,4 +151,6 @@ class TaskResult(Strict):
     items: list[ResultItem]
     dropped: int = 0  # Vorschläge, die die Prüfung nicht bestanden haben und nicht angezeigt werden
     issue_counts: dict[str, int] = Field(default_factory=dict)
+    clusters: list[Cluster] = Field(default_factory=list)  # nur answer_question
+    hints: list[Hint] = Field(default_factory=list)  # nur answer_question: Hinweise für die menschliche Prüfung
     allowed_anchor_ids: list[str]  # Anker, die das Modell sehen durfte; zusammen mit den Belegen für `/protocol` verwendbar

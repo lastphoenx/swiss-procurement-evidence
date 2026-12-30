@@ -7,8 +7,15 @@
   "thinking": null,
   "categories": ["funktional", "nicht_funktional", "betrieb", "sicherheit", "datenschutz", "rahmenbedingung"],
   "source_kinds": ["pflichtenheft", "anhang", "qa", "sonstiges"],
+  "max_questions": 20,
+  "question_class": "K1",
+  "require_release": true,
+  "answer_kinds": ["bestaetigt", "praezisiert", "verweis", "offen", "aenderung_noetig"],
+  "cluster_overlap": 0.6,
+  "cluster_cosine": 0.9,
   "extra_instructions": {
     "derive_requirements": "Verwende die Wörter «Anbieterin» und «Auftraggeberin» statt «Lieferant» und «Kunde».",
-    "draft_section": "Schreibe jeden Satz im Präsens."
+    "draft_section": "Schreibe jeden Satz im Präsens.",
+    "answer_question": "Antworte in der Höflichkeitsform und nenne die Fundstelle im Satz."
   }
 }

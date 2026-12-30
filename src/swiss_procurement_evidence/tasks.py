@@ -10,14 +10,17 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-from . import __version__, docstore, prompts, sources, store, task_results
-from .errors import Rejected, ServiceError, TooLarge
+from . import __version__, answer_results, docstore, prompts, questions, sources, store, task_results
+from .errors import Forbidden, Rejected, ServiceError, TooLarge
 from .gateway import GatewayError
 from .index import NoModel
+from .policy import PolicyError
 from .prompts import PROMPT_VERSION, line, system_prompt
-from .schemas import Anchor
+from .schemas import Anchor, DataClass
 from .store import Context
 from .task_schemas import (
+    AnswerOut,
+    AnswerRequest,
     CheckOut,
     CheckRequest,
     DeriveOut,
@@ -135,13 +138,70 @@ def draft(ctx: Context, project_id: str, pool: list[Anchor], request: DraftReque
     return mode, shown, result, 0, counts
 
 
-HANDLERS = {"derive_requirements": derive, "check_requirements": check, "draft_section": draft}
+def guard_questions(ctx: Context, project_ref: str, project_id: str, request: AnswerRequest) -> None:
+    """Fragen gehen nur ans Modell, wenn die Anwendung die Freigabe bestätigt und die Datenklasse für Fragen erlaubt ist."""
+    profile = ctx.profile
+    if len(request.questions) > profile.max_questions:
+        raise Rejected(f"Höchstens {profile.max_questions} Fragen je Auftrag.")
+    if len({q.ref for q in request.questions}) != len(request.questions):
+        raise Rejected("Die Kennungen der Fragen müssen eindeutig sein.")
+    reason = ""
+    if profile.require_release and not request.released:
+        reason = "freigabe"
+        error: Forbidden = Forbidden(
+            "Die Fragen sind nicht für die KI freigegeben (anonymisieren, prüfen, freigeben).", "nicht_freigegeben")
+    else:
+        try:
+            ctx.policy.ensure_allowed(DataClass(profile.question_class))
+        except PolicyError as policy_error:
+            reason, error = "datenklasse", Forbidden(str(policy_error), "datenklasse")
+    if reason:
+        store.audit(ctx, project_ref, "aufgabe abgelehnt", "projekt", project_id, {"grund": reason})
+        ctx.db.commit()
+        raise error
+
+
+def answer(ctx: Context, project_id: str, pool: list[Anchor], request: AnswerRequest):
+    profile, asked = ctx.profile, request.questions
+    system = system_prompt("answer_question", profile)
+
+    def block(items) -> str:
+        return "<fragen>\n" + "\n".join(f"[{q.ref}] {' '.join(q.text.split())}" for q in items) + "\n</fragen>"
+
+    whole = _fit(pool, request, ctx, reserve=len(block(asked)))
+    answers, shown = [], {}
+    if whole is not None:
+        mode = "gesamt"
+        answers = _call(ctx, system, whole, block(asked), AnswerOut).answers
+        shown = {a.anchor_id: a for a in whole}
+    else:
+        mode = "suche"
+        for question in asked:
+            hits = sources.retrieve(ctx, project_id, question.text, pool)
+            if hits:
+                answers += _call(ctx, system, hits, block([question]), AnswerOut).answers
+                shown.update({a.anchor_id: a for a in hits})
+    anchors = _lookup(ctx, project_id, shown, [q for a in answers for q in a.evidence])
+    items, dropped, counts = answer_results.answered(answers, list(asked), anchors, shown.keys(), profile)
+    groups = questions.cluster(ctx, list(asked))
+    for group in groups:
+        for item in items:
+            if item.ref in group.refs:
+                item.cluster = group.id
+    extras = {"clusters": groups, "hints": questions.hints(items, groups)}
+    return mode, shown, items, dropped, counts, extras
+
+
+HANDLERS = {"derive_requirements": derive, "check_requirements": check, "draft_section": draft, "answer_question": answer}
 
 
 def run(ctx: Context, project_id: str, task: str, request: TaskBase) -> TaskResult:
     project = store.get_project(ctx, project_id)
+    if task == "answer_question":
+        guard_questions(ctx, project.external_ref, project_id, request)
     pool = sources.load_pool(ctx, project_id, project.external_ref, request.document_ids)
-    mode, shown, items, dropped, counts = HANDLERS[task](ctx, project_id, pool, request)
+    mode, shown, items, dropped, counts, *rest = HANDLERS[task](ctx, project_id, pool, request)
+    extras = rest[0] if rest else {}
     hard = sum(counts.get(code, 0) for code in ("UNKNOWN_ANCHOR", "UNAUTHORIZED_ANCHOR"))
     store.audit(ctx, project.external_ref, "aufgabe ausgefuehrt", "projekt", project_id, {
         "aufgabe": task, "modus": mode, "quellen": len(shown), "ergebnisse": len(items), "verworfen": dropped,
@@ -151,7 +211,7 @@ def run(ctx: Context, project_id: str, task: str, request: TaskBase) -> TaskResu
     return TaskResult(
         task=task, prompt_version=PROMPT_VERSION, module_version=__version__, chat_model=ctx.gateway.chat_model, mode=mode,
         sources={"anker": len(shown), "dokumente": len({a.document_id for a in shown.values()}), "bestand": len(pool)},
-        items=items, dropped=dropped, issue_counts=dict(counts), allowed_anchor_ids=sorted(shown),
+        items=items, dropped=dropped, issue_counts=dict(counts), allowed_anchor_ids=sorted(shown), **extras,
     )
 
 

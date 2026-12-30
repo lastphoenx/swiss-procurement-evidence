@@ -36,3 +36,13 @@ def run(client, project, task, **body):
 
 def derived(text, evidence, category="sicherheit", obligation="muss"):
     return {"text": text, "category": category, "obligation": obligation, "evidence": evidence}
+
+
+def answer(ref, kind, text="", evidence=(), change=""):
+    return {"ref": ref, "kind": kind, "answer": text, "change": change, "evidence": list(evidence)}
+
+
+def ask(client, project, questions, released=True, **body):
+    """Fragen als [(ref, text)]; `released` ist die Bestätigung der Anwendung (anonymisiert, geprüft, freigegeben)."""
+    items = [{"ref": ref, "text": text} for ref, text in questions]
+    return run(client, project, "answer_question", questions=items, released=released, **body)
